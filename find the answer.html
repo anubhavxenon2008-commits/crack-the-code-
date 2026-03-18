@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Crack The Code</title>
+
+    <style>
+        body {
+            margin: 0;
+            color: #00ff9c;
+            font-family: monospace;
+            text-align: center;
+            overflow: hidden;
+        }
+
+        /* 🎬 MOVING BACKGROUND */
+        body::before {
+            content: "";
+            position: fixed;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(45deg, #000, #07121f, #000);
+            animation: moveBg 10s linear infinite;
+            z-index: -1;
+        }
+
+        @keyframes moveBg {
+            0% { transform: translate(0,0); }
+            50% { transform: translate(-25%, -25%); }
+            100% { transform: translate(0,0); }
+        }
+
+        h1 { margin-top: 100px; }
+
+        .timer {
+            font-size: 30px;
+            border: 2px solid #00ff9c;
+            display: inline-block;
+            padding: 10px 20px;
+            margin-top: 20px;
+        }
+
+        button {
+            padding: 15px 30px;
+            font-size: 20px;
+            border: 2px solid #00ff9c;
+            background: transparent;
+            color: #00ff9c;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #00ff9c;
+            color: black;
+        }
+
+        .screen { display: none; }
+        .active { display: block; }
+
+        .password-box {
+            font-size: 40px;
+            letter-spacing: 15px;
+            margin: 30px;
+        }
+
+        .keyboard {
+            display: grid;
+            grid-template-columns: repeat(10, 40px);
+            gap: 10px;
+            justify-content: center;
+        }
+
+        .key {
+            padding: 10px;
+            border: 1px solid #00ff9c;
+            cursor: pointer;
+        }
+
+        .key:hover {
+            background: #00ff9c;
+            color: black;
+        }
+
+        /* 💥 GLITCH EFFECT */
+        .glitch {
+            animation: glitch 0.3s;
+        }
+
+        @keyframes glitch {
+            0% { transform: translate(2px, -2px); }
+            25% { transform: translate(-2px, 2px); }
+            50% { transform: translate(2px, 2px); }
+            75% { transform: translate(-2px, -2px); }
+            100% { transform: translate(0,0); }
+        }
+    </style>
+</head>
+
+<body>
+
+<!-- START SCREEN -->
+<div id="startScreen" class="screen active">
+    <h1>CRACK THE CODE</h1>
+    <p>Hint: Siddhant is also called (3 words)</p>
+    <button onclick="startGame()">START</button>
+</div>
+
+<!-- GAME SCREEN -->
+<div id="gameScreen" class="screen">
+    <h2>ENTER 3-LETTER PASSWORD</h2>
+
+    <div class="timer" id="timer">15</div>
+
+    <div class="password-box" id="display">_ _ _</div>
+
+    <div class="keyboard" id="keyboard"></div>
+
+    <br>
+    <button onclick="checkPassword()">UNLOCK</button>
+
+    <p id="msg"></p>
+</div>
+
+<script>
+let password = "tbc";
+let input = "";
+let time = 15;
+let timerRunning = false;
+
+// START GAME + TIMER
+function startGame() {
+    document.getElementById("startScreen").classList.remove("active");
+    document.getElementById("gameScreen").classList.add("active");
+
+    timerRunning = true;
+
+    let interval = setInterval(() => {
+        if (!timerRunning) return;
+
+        time--;
+        document.getElementById("timer").innerText = time;
+
+        if (time <= 0) {
+            timerRunning = false;
+            document.getElementById("msg").innerText = "🚨 ACCESS DENIED - CAUGHT";
+        }
+    }, 1000);
+}
+
+// CREATE KEYBOARD
+let keyboardDiv = document.getElementById("keyboard");
+
+for (let i = 65; i <= 90; i++) {
+    let key = document.createElement("div");
+    key.className = "key";
+    key.innerText = String.fromCharCode(i);
+
+    key.onclick = function () {
+        if (input.length < 3 && timerRunning) {
+            input += key.innerText.toLowerCase();
+            updateDisplay();
+        }
+    };
+
+    keyboardDiv.appendChild(key);
+}
+
+// BACKSPACE
+let back = document.createElement("div");
+back.className = "key";
+back.innerText = "⌫";
+
+back.onclick = function () {
+    input = input.slice(0, -1);
+    updateDisplay();
+};
+
+keyboardDiv.appendChild(back);
+
+// UPDATE DISPLAY
+function updateDisplay() {
+    let display = input.split("").join(" ");
+    document.getElementById("display").innerText =
+        display + " _".repeat(3 - input.length);
+}
+
+// CHECK PASSWORD
+function checkPassword() {
+    if (!timerRunning) return;
+
+    if (input === password) {
+        document.getElementById("msg").innerText = "✅ ACCESS GRANTED";
+        timerRunning = false;
+    } else {
+        // 💥 GLITCH TRIGGER
+        let body = document.body;
+        body.classList.add("glitch");
+
+        setTimeout(() => {
+            body.classList.remove("glitch");
+        }, 300);
+
+        document.getElementById("msg").innerText = "❌ WRONG PASSWORD";
+        input = "";
+        updateDisplay();
+    }
+}
+</script>
+
+</body>
+</html>
